@@ -51,7 +51,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(UPLOAD_BOTS_DIR, exist_ok=True)
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY", "astro-stc-community-secret-key-2026")
+app.secret_key = os.getenv("SECRET_KEY") or "astro-stc-community-secret-key-2026"
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024  # 20 MB max upload
 
 bot_processes = {}
@@ -159,7 +159,10 @@ def init_db():
             conn.commit()
 
 
-init_db()
+try:
+    init_db()
+except Exception as _db_err:
+    app.logger.exception("init_db failed: %s", _db_err)
 
 
 # ==================== HELPERS ====================
@@ -183,8 +186,11 @@ def get_current_user():
     uid = session.get("user_id")
     if not uid:
         return None
-    with get_db() as conn:
-        return conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    try:
+        with get_db() as conn:
+            return conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    except Exception:
+        return None
 
 
 def has_active_plan(user):
@@ -489,8 +495,12 @@ def health():
 
 @app.route("/")
 def index():
-    with get_db() as conn:
-        plans = conn.execute("SELECT * FROM plans ORDER BY price_usdt ASC").fetchall()
+    plans = []
+    try:
+        with get_db() as conn:
+            plans = conn.execute("SELECT * FROM plans ORDER BY price_usdt ASC").fetchall()
+    except Exception as e:
+        app.logger.exception("Failed to load plans on index: %s", e)
     return render_template("index.html", plans=plans)
 
 
@@ -963,6 +973,17 @@ def admin_toggle_ban(user_id):
                 conn.commit()
                 flash(f"User #{user_id} is now {'BANNED' if new_state else 'UNBANNED'}.", "info")
     return redirect(url_for("admin_panel"))
+
+
+@app.errorhandler(500)
+def internal_error(error):
+    app.logger.exception("500 Internal Server Error: %s", error)
+    return render_template("index.html", plans=[]), 500
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return ("", 204)
 
 
 if __name__ == "__main__":
