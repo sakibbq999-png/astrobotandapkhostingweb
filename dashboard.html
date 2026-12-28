@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ platform_name }}{% endblock %}
+{% block content %}
+<h2 class="brand-font glow-text mb-4">COMMAND CENTER // {{ user.username }}</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card-3d p-3">
+            <div class="small" style="color: var(--text-muted);">Plan Status</div>
+            <div class="fw-bold fs-5 {% if active %}glow-text{% else %}text-danger{% endif %}">
+                {% if active %}ACTIVE{% else %}INACTIVE{% endif %}
+            </div>
+            <div class="small text-white">{{ user.plan_name or "None" }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-3d p-3">
+            <div class="small" style="color: var(--text-muted);">APK Builds Left</div>
+            <div class="fw-bold fs-5 glow-text">{{ user.apk_builds_left if not user.is_admin else "∞" }}</div>
+            <div class="small text-white">APK Engineer Ready</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-3d p-3">
+            <div class="small" style="color: var(--text-muted);">Hosted Bots</div>
+            <div class="fw-bold fs-5 text-warning">{{ bot_count }} / {{ user.bot_file_limit if not user.is_admin else "∞" }}</div>
+            <div class="small text-white">Python &amp; Node.js</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-3d p-3">
+            <div class="small" style="color: var(--text-muted);">Expiry</div>
+            <div class="fw-bold fs-6 text-white">{{ user.expires_at[:10] if user.expires_at else "N/A" }}</div>
+            <div class="small" style="color: var(--text-muted);">{{ reason }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card-3d tilt-card p-4 h-100 d-flex flex-column">
+            <h5 class="brand-font fw-bold text-white"><i class="bi bi-robot glow-text me-2"></i>Bot Host</h5>
+            <p class="small" style="color: var(--text-muted);">Upload <code>.py</code> or <code>.js</code> files with <code>requirements.txt</code> and monitor live logs.</p>
+            <a href="{{ url_for('bot_hosting') }}" class="btn btn-neon mt-auto">Open Bot Host</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-3d tilt-card p-4 h-100 d-flex flex-column">
+            <h5 class="brand-font fw-bold text-white"><i class="bi bi-android2 glow-text me-2"></i>APK Engineer</h5>
+            <p class="small" style="color: var(--text-muted);">Build APKs from PHP/HTML URLs, single HTML/PHP files, or full ZIP projects.</p>
+            <a href="{{ url_for('apk_builder') }}" class="btn btn-neon mt-auto">Open APK Engineer</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-3d tilt-card p-4 h-100 d-flex flex-column">
+            <h5 class="brand-font fw-bold text-white"><i class="bi bi-gem glow-text me-2"></i>Plans</h5>
+            <p class="small" style="color: var(--text-muted);">Instant automatic activation via Binance Pay Order ID or TxID.</p>
+            <a href="{{ url_for('plans') }}" class="btn btn-outline-neon mt-auto">View Plans</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

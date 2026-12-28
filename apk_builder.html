@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}APK Engineer — {{ platform_name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="brand-font glow-text mb-0"><i class="bi bi-android2 me-2"></i>APK ENGINEER</h2>
+    <span class="badge badge-cyan px-3 py-2">
+        {{ reason }} {% if not user.is_admin %}| Builds Left: {{ user.apk_builds_left }}{% endif %}
+    </span>
+</div>
+
+<div class="card-3d p-4">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label text-info small">App Name *</label>
+                <input type="text" name="app_name" class="form-control" placeholder="Astro App" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-info small">Package Name (optional)</label>
+                <input type="text" name="package_name" class="form-control" placeholder="com.stccommunity.app">
+            </div>
+
+            <div class="col-12">
+                <hr class="border-info border-opacity-25 my-1">
+                <h6 class="brand-font glow-text">SOURCE (URL OR FILE)</h6>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-info small">Website URL (PHP / HTML)</label>
+                <input type="url" name="website_url" class="form-control" placeholder="https://example.com">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-info small">Or Upload HTML / ZIP / PHP File</label>
+                <input type="file" name="source_file" class="form-control" accept=".html,.htm,.zip,.php">
+                <div class="form-text" style="color: var(--text-muted);">ZIP must contain <code>index.html</code> or <code>index.php</code>.</div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="php_consent" id="phpConsent">
+                    <label class="form-check-label small" style="color: var(--text-muted);" for="phpConsent">
+                        I understand that if uploading a <code>.php</code> file, SQLite, persistent storage, and PHP file uploads are unsupported.
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label text-info small">App Icon (PNG/JPG, optional)</label>
+                <input type="file" name="icon_file" class="form-control" accept=".png,.jpg,.jpeg">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-info small">Version Name</label>
+                <input type="text" name="version_name" class="form-control" value="1.0">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-info small">Version Code</label>
+                <input type="number" name="version_code" class="form-control" value="1" min="1">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-info small">Rotation</label>
+                <select name="rotation" class="form-select">
+                    <option value="auto">Auto</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-info small">Fullscreen</label>
+                <select name="fullscreen" class="form-select">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-neon btn-lg w-100 brand-font pulse-neon">
+                    <i class="bi bi-hammer me-1"></i> BUILD &amp; DOWNLOAD APK
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

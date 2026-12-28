@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ platform_name }} {{ platform_subtitle }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --bg-void: #020810;
+            --cyan-neon: #00f5ff;
+            --cyan-mid: #00c4d4;
+            --cyan-dim: rgba(0, 245, 255, 0.14);
+            --cyan-border: rgba(0, 245, 255, 0.32);
+            --card-glass: rgba(5, 18, 30, 0.68);
+            --text-main: #e8fcff;
+            --text-muted: #84b4bd;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 10%, #041d29 0%, var(--bg-void) 55%, #010409 100%);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            perspective: 1200px;
+        }
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0, 245, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.8) 20%, transparent 75%);
+        }
+        nav, main, footer {
+            position: relative;
+            z-index: 2;
+        }
+        .brand-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.06em;
+        }
+        .navbar {
+            background: rgba(2, 12, 22, 0.78);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--cyan-border);
+            box-shadow: 0 4px 28px rgba(0, 245, 255, 0.08);
+        }
+        .navbar-brand {
+            color: var(--cyan-neon) !important;
+            text-shadow: 0 0 12px rgba(0, 245, 255, 0.65);
+        }
+        .nav-link {
+            color: var(--text-main) !important;
+            transition: color 0.25s, text-shadow 0.25s;
+        }
+        .nav-link:hover {
+            color: var(--cyan-neon) !important;
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.7);
+        }
+        .card-3d {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--cyan-border);
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(0, 245, 255, 0.04);
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .card-3d:hover {
+            border-color: var(--cyan-neon);
+            box-shadow: 0 14px 42px rgba(0, 245, 255, 0.22), inset 0 0 28px rgba(0, 245, 255, 0.08);
+        }
+        .btn-neon {
+            background: linear-gradient(135deg, #00f5ff 0%, #00a8c2 100%);
+            color: #021018;
+            font-weight: 700;
+            border: none;
+            box-shadow: 0 0 18px rgba(0, 245, 255, 0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-neon:hover {
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 0 28px rgba(0, 245, 255, 0.85);
+        }
+        .btn-outline-neon {
+            border: 1px solid var(--cyan-neon);
+            color: var(--cyan-neon);
+            background: transparent;
+            transition: all 0.2s;
+        }
+        .btn-outline-neon:hover {
+            background: var(--cyan-neon);
+            color: #021018;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.6);
+        }
+        .glow-text {
+            color: var(--cyan-neon);
+            text-shadow: 0 0 14px rgba(0, 245, 255, 0.7), 0 0 32px rgba(0, 245, 255, 0.35);
+        }
+        .form-control, .form-select {
+            background: rgba(2, 12, 22, 0.85);
+            border: 1px solid var(--cyan-border);
+            color: var(--text-main);
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(2, 12, 22, 0.95);
+            border-color: var(--cyan-neon);
+            color: var(--text-main);
+            box-shadow: 0 0 0 0.2rem rgba(0, 245, 255, 0.22);
+        }
+        .table {
+            color: var(--text-main);
+            border-color: rgba(0, 245, 255, 0.16);
+        }
+        .table thead th {
+            color: var(--cyan-neon);
+            border-color: rgba(0, 245, 255, 0.24);
+        }
+        footer {
+            margin-top: auto;
+            background: rgba(2, 12, 22, 0.85);
+            border-top: 1px solid var(--cyan-border);
+        }
+        .log-box {
+            background: #010910;
+            color: var(--cyan-neon);
+            border: 1px solid var(--cyan-border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+            padding: 14px;
+            border-radius: 10px;
+            max-height: 360px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .badge-cyan {
+            background: var(--cyan-dim);
+            color: var(--cyan-neon);
+            border: 1px solid var(--cyan-border);
+        }
+        @keyframes float3d {
+            0%, 100% { transform: translateY(0px) rotateX(0deg); }
+            50% { transform: translateY(-10px) rotateX(3deg); }
+        }
+        .float-anim {
+            animation: float3d 5s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 18px rgba(0, 245, 255, 0.35); }
+            50% { box-shadow: 0 0 36px rgba(0, 245, 255, 0.78); }
+        }
+        .pulse-neon {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+<div class="cyber-grid"></div>
+<canvas id="bg-canvas"></canvas>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand brand-font fw-bold d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+            <i class="bi bi-cpu-fill fs-4"></i>
+            <span>ASTRO <span class="text-white">STC</span></span>
+        </a>
+        <button class="navbar-toggler border-info" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if current_user %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('bot_hosting') }}"><i class="bi bi-robot me-1"></i>Bot Host</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('apk_builder') }}"><i class="bi bi-android2 me-1"></i>APK Engineer</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('plans') }}"><i class="bi bi-gem me-1"></i>Plans</a></li>
+                    {% if current_user.is_admin %}
+                        <li class="nav-item"><a class="nav-link text-warning" href="{{ url_for('admin_panel') }}"><i class="bi bi-shield-lock me-1"></i>Admin</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            <div class="d-flex gap-2 align-items-center">
+                {% if current_user %}
+                    <span class="small text-info me-2"><i class="bi bi-person-circle"></i> {{ current_user.username }}</span>
+                    <a class="btn btn-outline-danger btn-sm" href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a class="btn btn-outline-neon btn-sm" href="{{ url_for('login') }}">Login</a>
+                    <a class="btn btn-neon btn-sm" href="{{ url_for('register') }}">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show card-3d text-light" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="py-3 text-center small" style="color: var(--text-muted);">
+    <div class="container">
+        <strong class="brand-font glow-text">{{ platform_name }} {{ platform_subtitle }}</strong> •
+        <span>{{ powered_by }}</span> •
+        <a href="{{ channel_link }}" target="_blank" class="text-decoration-none glow-text">Channel</a> •
+        <a href="{{ owner_link }}" target="_blank" class="text-decoration-none text-warning">Owner</a>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// 3D Cyan Neon Particle Starfield Background
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let w, h, particles = [];
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+for (let i = 0; i < 65; i++) {
+    particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.5,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+    });
+}
+function animateBg() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 245, 255, 0.55)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 115) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.strokeStyle = `rgba(0, 245, 255, ${0.14 * (1 - dist / 115)})`;
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+            }
+        }
+    }
+    requestAnimationFrame(animateBg);
+}
+animateBg();
+
+// Interactive 3D Tilt Effect on cards with .tilt-card
+document.querySelectorAll('.tilt-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateZ(6px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateZ(0px)';
+    });
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

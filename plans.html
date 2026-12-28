@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Plans — {{ platform_name }}{% endblock %}
+{% block content %}
+<h2 class="brand-font glow-text mb-2">SUBSCRIPTION PLANS</h2>
+<p class="mb-4" style="color: var(--text-muted);">
+    Send exact USDT to Binance Pay ID:
+    <code class="fs-6 glow-text">{{ binance_pay_id or "Set BINANCE_PAY_ID in Render Environment" }}</code>
+    and submit your Order ID / Transaction ID below for automatic verification.
+</p>
+
+<div class="row g-4">
+    {% for p in plans %}
+        <div class="col-md-4">
+            <div class="card-3d tilt-card p-4 h-100 d-flex flex-column">
+                <h4 class="brand-font fw-bold text-white">{{ p.name }}</h4>
+                <div class="display-6 fw-bold glow-text my-2">${{ "%g"|format(p.price_usdt) }} <small class="fs-6 text-white">USDT</small></div>
+                <p class="small" style="color: var(--text-muted);">{{ p.description }}</p>
+                <ul class="list-unstyled small mb-3">
+                    <li><i class="bi bi-check2 glow-text"></i> {{ p.apk_build_limit }} APK Builds</li>
+                    <li><i class="bi bi-check2 glow-text"></i> {{ p.bot_file_limit }} Bot Files</li>
+                    <li><i class="bi bi-check2 glow-text"></i> {{ p.duration_days }} Days Validity</li>
+                </ul>
+                <form method="POST" action="{{ url_for('verify_plan_payment') }}" class="mt-auto">
+                    <input type="hidden" name="plan_id" value="{{ p.id }}">
+                    <input type="text" name="tx_id" class="form-control form-control-sm mb-2" placeholder="Binance Order ID / TxID" required>
+                    <button type="submit" class="btn btn-neon btn-sm w-100">Verify &amp; Activate</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
